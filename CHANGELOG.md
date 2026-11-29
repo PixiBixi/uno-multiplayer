@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.14.24](https://github.com/PixiBixi/uno-multiplayer/compare/2d3a21f8029022e65f42b63366814182cec37e5e..v1.14.24) - 2026-11-29
+#### Miscellaneous Chores
+- (**deps**) update dependency typescript-eslint to v8.74.0 (#110) - ([2d3a21f](https://github.com/PixiBixi/uno-multiplayer/commit/2d3a21f8029022e65f42b63366814182cec37e5e)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.14.23](https://github.com/PixiBixi/uno-multiplayer/compare/e239a2a7595e139ad25e81f5ef1e9df34469ed07..v1.14.23) - 2026-11-28
 #### Miscellaneous Chores
 - (**deps**) update zizmorcore/zizmor-action action to v0.9.1 (#109) - ([e239a2a](https://github.com/PixiBixi/uno-multiplayer/commit/e239a2a7595e139ad25e81f5ef1e9df34469ed07)) - renovate[bot], renovate[bot]
