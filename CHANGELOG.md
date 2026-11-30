@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.14.26](https://github.com/PixiBixi/uno-multiplayer/compare/02a6792fdafc6c5094a9c411deac7d053f94c6b6..v1.14.26) - 2026-11-30
+#### Miscellaneous Chores
+- (**deps**) update dependency @types/node to v26.6.7 (#112) - ([02a6792](https://github.com/PixiBixi/uno-multiplayer/commit/02a6792fdafc6c5094a9c411deac7d053f94c6b6)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.14.25](https://github.com/PixiBixi/uno-multiplayer/compare/ec142478228dea2db77cdfd8b09094ce0552857a..v1.14.25) - 2026-11-29
 #### Miscellaneous Chores
 - (**deps**) update zizmorcore/zizmor-action action to v0.9.2 (#111) - ([ec14247](https://github.com/PixiBixi/uno-multiplayer/commit/ec142478228dea2db77cdfd8b09094ce0552857a)) - renovate[bot], renovate[bot]
