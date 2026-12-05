@@ -44,6 +44,13 @@
       "enabled": false
     },
     {
+      "description": "@fastify/static requires glob ^14: an override on ^15 leaves glob out of the lockfile and the server crashes on start (Cannot find module 'glob'). Drop this once @fastify/static accepts glob 15 or drops it (fastify/fastify-static#571)",
+      "matchDepTypes": ["overrides"],
+      "matchPackageNames": ["glob"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
       "description": "Actions do not ship in the built image -> group them into one chore PR, no release. They are pinned by SHA, so what moves here is the digest behind a tag and the version comment on the same line",
       "matchManagers": ["github-actions"],
       "groupName": "github-actions",
