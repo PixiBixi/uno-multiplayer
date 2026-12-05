@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.14.29](https://github.com/PixiBixi/uno-multiplayer/compare/f12e6294fe0c6e43b3dc8eb724b2a3b34d47467f..v1.14.29) - 2026-12-05
+#### Bug Fixes
+- (**deps**) update dependency @fastify/static to v11 (#115) - ([f12e629](https://github.com/PixiBixi/uno-multiplayer/commit/f12e6294fe0c6e43b3dc8eb724b2a3b34d47467f)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.14.28](https://github.com/PixiBixi/uno-multiplayer/compare/0edd20774daacfea005fd44c172b0991b42c85a3..v1.14.28) - 2026-12-05
 #### Miscellaneous Chores
 - (**renovate**) hold glob 15 in overrides (#117) - ([0edd207](https://github.com/PixiBixi/uno-multiplayer/commit/0edd20774daacfea005fd44c172b0991b42c85a3)) - Jérémy
