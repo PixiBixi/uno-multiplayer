@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.14.28](https://github.com/PixiBixi/uno-multiplayer/compare/0edd20774daacfea005fd44c172b0991b42c85a3..v1.14.28) - 2026-12-05
+#### Miscellaneous Chores
+- (**renovate**) hold glob 15 in overrides (#117) - ([0edd207](https://github.com/PixiBixi/uno-multiplayer/commit/0edd20774daacfea005fd44c172b0991b42c85a3)) - Jérémy
+
+- - -
+
 ## [v1.14.27](https://github.com/PixiBixi/uno-multiplayer/compare/54bd85f6393d92db73f6f5c8a3cf3baf3b5f48e0..v1.14.27) - 2026-12-01
 #### Miscellaneous Chores
 - (**deps**) lock file maintenance (#113) - ([54bd85f](https://github.com/PixiBixi/uno-multiplayer/commit/54bd85f6393d92db73f6f5c8a3cf3baf3b5f48e0)) - renovate[bot], renovate[bot]
