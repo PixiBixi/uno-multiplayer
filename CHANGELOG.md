@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.14.31](https://github.com/PixiBixi/uno-multiplayer/compare/144d773aceaa9d72d257b2cd2c96b0e89aa8a768..v1.14.31) - 2026-12-07
+#### Miscellaneous Chores
+- (**deps**) lock file maintenance (#120) - ([144d773](https://github.com/PixiBixi/uno-multiplayer/commit/144d773aceaa9d72d257b2cd2c96b0e89aa8a768)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.14.30](https://github.com/PixiBixi/uno-multiplayer/compare/8a0bd15927ed06d6fda05651faeaf2cff9f80ec0..v1.14.30) - 2026-12-07
 #### Miscellaneous Chores
 - (**deps**) update dependency @playwright/test to v1.65.2 (#114) - ([8a0bd15](https://github.com/PixiBixi/uno-multiplayer/commit/8a0bd15927ed06d6fda05651faeaf2cff9f80ec0)) - renovate[bot], renovate[bot]
