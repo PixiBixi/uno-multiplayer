@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.14.30](https://github.com/PixiBixi/uno-multiplayer/compare/8a0bd15927ed06d6fda05651faeaf2cff9f80ec0..v1.14.30) - 2026-12-07
+#### Miscellaneous Chores
+- (**deps**) update dependency @playwright/test to v1.65.2 (#114) - ([8a0bd15](https://github.com/PixiBixi/uno-multiplayer/commit/8a0bd15927ed06d6fda05651faeaf2cff9f80ec0)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.14.29](https://github.com/PixiBixi/uno-multiplayer/compare/f12e6294fe0c6e43b3dc8eb724b2a3b34d47467f..v1.14.29) - 2026-12-05
 #### Bug Fixes
 - (**deps**) update dependency @fastify/static to v11 (#115) - ([f12e629](https://github.com/PixiBixi/uno-multiplayer/commit/f12e6294fe0c6e43b3dc8eb724b2a3b34d47467f)) - renovate[bot], renovate[bot]
