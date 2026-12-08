@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.14.32](https://github.com/PixiBixi/uno-multiplayer/compare/07c3013924924cd1a9183da8da620527957c43e5..v1.14.32) - 2026-12-08
+#### Miscellaneous Chores
+- (**deps**) update github-actions (#119) - ([07c3013](https://github.com/PixiBixi/uno-multiplayer/commit/07c3013924924cd1a9183da8da620527957c43e5)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.14.31](https://github.com/PixiBixi/uno-multiplayer/compare/144d773aceaa9d72d257b2cd2c96b0e89aa8a768..v1.14.31) - 2026-12-07
 #### Miscellaneous Chores
 - (**deps**) lock file maintenance (#120) - ([144d773](https://github.com/PixiBixi/uno-multiplayer/commit/144d773aceaa9d72d257b2cd2c96b0e89aa8a768)) - renovate[bot], renovate[bot]
