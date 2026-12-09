@@ -33,7 +33,7 @@ async function actOnce(page: Page): Promise<boolean> {
     return true
   }
   // Facing a stacked penalty the draw control is labelled "Take N" instead.
-  for (const name of ['End turn', 'Draw card', /^Take \d+$/]) {
+  for (const name of ['End turn', 'Draw card', /^Take \d+\b/]) {
     const button = page.getByRole('button', { name })
     if ((await button.count()) > 0 && (await button.isEnabled())) {
       await button.click(quick)
