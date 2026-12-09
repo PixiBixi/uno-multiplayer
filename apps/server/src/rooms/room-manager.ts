@@ -435,8 +435,15 @@ export class RoomManager {
    */
   armUnoGrace(room: Room, onExpire: (events: GameEvent[]) => void): void {
     this.cancelUnoGrace(room)
-    // Like every clock, stopped while no human is connected.
-    if (room.callOutsAllowed || room.exposedSeat() === null || room.connectedHumanCount() === 0) {
+    /* Like every clock, stopped while no human is connected. And only while a round is
+       played: a seat going out uncalled ends the round still exposed, and a clock armed
+       there re-timed the room on every expiry, holding the next deal back for ever. */
+    if (
+      room.callOutsAllowed ||
+      !room.awaitingMove ||
+      room.exposedSeat() === null ||
+      room.connectedHumanCount() === 0
+    ) {
       return
     }
 

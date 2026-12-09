@@ -138,6 +138,7 @@ const stubRoom = (overrides: Partial<Record<keyof Room, unknown>>): Room =>
     levelFor: () => 'normal',
     pendingReactions: () => [],
     exposedSeat: () => 0,
+    awaitingMove: true,
     viewFor: () => null,
     ...overrides,
   }) as unknown as Room
