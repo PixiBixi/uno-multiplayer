@@ -68,6 +68,18 @@ const envSchema = z.object({
   /** Lobby and match control (configure, start, next round, restart, rejoin), one shared bucket. */
   CONTROL_BURST: z.coerce.number().int().min(1).default(20),
   CONTROL_PER_SECOND: z.coerce.number().min(0.1).default(2),
+  /**
+   * Open Socket.IO connections. Per IP leaves room for a household or an office behind one
+   * address, each with a few tabs; the total bounds memory, a zlib context per socket.
+   */
+  MAX_CONNECTIONS: z.coerce.number().int().min(1).default(500),
+  MAX_CONNECTIONS_PER_IP: z.coerce.number().int().min(1).default(32),
+  /**
+   * Every event one socket sends, charged before its payload is parsed. Above the
+   * per-event budgets and a voice join's burst of WebRTC candidates; below a flood.
+   */
+  SOCKET_MESSAGE_BURST: z.coerce.number().int().min(1).default(120),
+  SOCKET_MESSAGES_PER_SECOND: z.coerce.number().min(1).default(40),
   /** Multiplies every bot delay and the absent-turn grace; lowered only to speed up e2e. */
   BOT_DELAY_FACTOR: z.coerce.number().min(0.01).max(1).default(1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
@@ -103,6 +115,10 @@ export type Config = {
   turnSecret: string | null
   turnTtlSeconds: number
   stunUrl: string | null
+  maxConnections: number
+  maxConnectionsPerIp: number
+  socketMessageBurst: number
+  socketMessagesPerSecond: number
   botDelayFactor: number
   logLevel: LogLevel
 }
@@ -142,6 +158,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     turnSecret: parsed.TURN_SECRET.length > 0 ? parsed.TURN_SECRET : null,
     turnTtlSeconds: parsed.TURN_TTL_SECONDS,
     stunUrl: parsed.STUN_URL.trim().length > 0 ? parsed.STUN_URL.trim() : null,
+    maxConnections: parsed.MAX_CONNECTIONS,
+    maxConnectionsPerIp: parsed.MAX_CONNECTIONS_PER_IP,
+    socketMessageBurst: parsed.SOCKET_MESSAGE_BURST,
+    socketMessagesPerSecond: parsed.SOCKET_MESSAGES_PER_SECOND,
     botDelayFactor: parsed.BOT_DELAY_FACTOR,
     logLevel: parsed.LOG_LEVEL,
   }

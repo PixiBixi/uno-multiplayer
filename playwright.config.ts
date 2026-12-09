@@ -58,11 +58,14 @@ export default defineConfig({
             // exercised by the server's own integration tests.
             MOVE_BURST: '5000',
             MOVE_PER_SECOND: '5000',
+            SOCKET_MESSAGE_BURST: '5000',
+            SOCKET_MESSAGES_PER_SECOND: '5000',
             // The chat-overflow test posts dozens of lines in a second, which a
             // budget sized for a person would rightly throttle.
             CHAT_BURST: '5000',
             CHAT_PER_SECOND: '5000',
             // Every browser shares 127.0.0.1, and those limits are per client IP.
+            MAX_CONNECTIONS_PER_IP: '5000',
             CREATE_BURST: '5000',
             CREATE_PER_SECOND: '5000',
             JOIN_BURST: '5000',

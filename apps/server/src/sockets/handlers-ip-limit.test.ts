@@ -135,3 +135,73 @@ describe('limits keyed by client IP', () => {
     })
   })
 })
+
+/** Resolves true once connected, false once the handshake is refused. */
+const connects = (client: Socket): Promise<boolean> =>
+  new Promise((resolve) => {
+    client.once('connect', () => {
+      resolve(true)
+    })
+    client.once('connect_error', () => {
+      resolve(false)
+    })
+  })
+
+describe('connection caps', () => {
+  it('refuses a connection once an address holds its share', async () => {
+    await start({ TRUSTED_PROXIES: 'loopback', MAX_CONNECTIONS_PER_IP: '2' })
+    expect(await connects(clientFrom('203.0.113.7'))).toBe(true)
+    expect(await connects(clientFrom('203.0.113.7'))).toBe(true)
+    expect(await connects(clientFrom('203.0.113.7'))).toBe(false)
+    // A neighbour on another address is not affected.
+    expect(await connects(clientFrom('198.51.100.1'))).toBe(true)
+  })
+
+  it('refuses everybody once the server holds its total', async () => {
+    await start({ TRUSTED_PROXIES: 'loopback', MAX_CONNECTIONS: '2' })
+    expect(await connects(clientFrom('203.0.113.1'))).toBe(true)
+    expect(await connects(clientFrom('203.0.113.2'))).toBe(true)
+    expect(await connects(clientFrom('203.0.113.3'))).toBe(false)
+  })
+
+  it('gives the slot back when a connection closes', async () => {
+    await start({ TRUSTED_PROXIES: 'loopback', MAX_CONNECTIONS_PER_IP: '1' })
+    const first = clientFrom('203.0.113.7')
+    expect(await connects(first)).toBe(true)
+    first.disconnect()
+    // The close reaches the server asynchronously; poll briefly rather than sleep blind.
+    for (let tries = 0; tries < 20; tries += 1) {
+      if (await connects(clientFrom('203.0.113.7'))) return
+      await new Promise((resolve) => setTimeout(resolve, 25))
+    }
+    throw new Error('the slot was never released')
+  })
+})
+
+describe('the message budget', () => {
+  /* Charged before Zod: malformed payloads are refused as rate_limited once the budget is
+     spent, which proves no schema ran for them. */
+  it('refuses events past the budget before parsing them', async () => {
+    await start({ SOCKET_MESSAGE_BURST: '3', SOCKET_MESSAGES_PER_SECOND: '1' })
+    const client = clientFrom('203.0.113.7')
+    for (let i = 0; i < 3; i += 1) {
+      expect(await emit(client, 'room:join', { nonsense: i })).toEqual({
+        ok: false,
+        error: 'invalid_payload',
+      })
+    }
+    expect(await emit(client, 'room:join', { nonsense: 4 })).toEqual({
+      ok: false,
+      error: 'rate_limited',
+    })
+  })
+
+  it('keeps a budget per socket, so a second tab is not starved by the first', async () => {
+    await start({ SOCKET_MESSAGE_BURST: '1', SOCKET_MESSAGES_PER_SECOND: '1' })
+    const first = clientFrom('203.0.113.7')
+    const second = clientFrom('203.0.113.7')
+    expect((await emit(first, 'room:join', {})).error).toBe('invalid_payload')
+    expect((await emit(first, 'room:join', {})).error).toBe('rate_limited')
+    expect((await emit(second, 'room:join', {})).error).toBe('invalid_payload')
+  })
+})

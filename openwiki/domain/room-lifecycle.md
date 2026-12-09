@@ -232,7 +232,11 @@ broadcasts.
 The handshake is checked too, because a WebSocket upgrade is exempt from CORS.
 `allowRequest` in `handlers.ts`, through `isAllowedOrigin` in `apps/server/src/security/origin.ts`, accepts no `Origin` (a non-browser
 client), an `Origin` matching `Host`, or one listed in `CORS_ORIGIN`. Frames are capped at
-64 KiB (`maxHttpBufferSize`), four times the largest legal SDP.
+64 KiB (`maxHttpBufferSize`), four times the largest legal SDP. The handshake also enforces
+`MAX_CONNECTIONS` and `MAX_CONNECTIONS_PER_IP` (`apps/server/src/security/connection-cap.ts`),
+counted on engine.io connections and released on close. Every event then pays a per-socket
+message budget in the `socket.use` middleware, before any Zod schema runs, so a flood of
+malformed payloads costs a token each rather than a parse each.
 
 `trustProxy` is compiled from `TRUSTED_PROXIES` (`compileProxyTrust` in `client-ip.ts`),
 the same function the socket handshake uses, and trusts the header by the peer's
