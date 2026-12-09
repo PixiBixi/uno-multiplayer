@@ -1,4 +1,5 @@
-import type { Server as HttpServer } from 'node:http'
+import type { EventEmitter } from 'node:events'
+import type { IncomingMessage, Server as HttpServer } from 'node:http'
 import type { Result } from '@uno/engine'
 import {
   chatSendSchema,
@@ -21,6 +22,7 @@ import { logger } from '../logger.js'
 import type { RoomManager } from '../rooms/room-manager.js'
 import type { Room } from '../rooms/room.js'
 import { clientIp, compileProxyTrust } from '../security/client-ip.js'
+import { createConnectionCap } from '../security/connection-cap.js'
 import { isAllowedOrigin } from '../security/origin.js'
 import { createRateLimiter, type RateLimiter } from '../security/rate-limit.js'
 import type { AckFailure, Presence, TypedServer, TypedSocket } from './types.js'
@@ -73,6 +75,15 @@ export function registerSocketHandlers(
   rooms: RoomManager,
   config: Config,
 ): TypedServer {
+  // Same list, same walk as Fastify's trustProxy in http.ts.
+  const proxyTrust = compileProxyTrust(config.trustedProxies)
+  const requestIp = (req: IncomingMessage): string =>
+    clientIp({ address: req.socket.remoteAddress ?? '', headers: req.headers }, proxyTrust)
+  const connections = createConnectionCap({
+    max: config.maxConnections,
+    maxPerIp: config.maxConnectionsPerIp,
+  })
+
   const io: TypedServer = new Server(httpServer, {
     cors: { origin: config.corsOrigins.length > 0 ? config.corsOrigins : false },
     transports: ['websocket', 'polling'],
@@ -96,13 +107,32 @@ export function registerSocketHandlers(
     // 64 KiB, down from 1 MB: four times the largest legal SDP (MAX_SDP_LENGTH, 16 KiB),
     // which dwarfs every other payload. Anything bigger is not a client of ours.
     maxHttpBufferSize: 64 * 1024,
+    // Runs once per new engine.io session, before any upgrade or event.
     allowRequest: (req, callback) => {
-      callback(null, isAllowedOrigin(req.headers.origin, req.headers.host, config.corsOrigins))
+      if (!isAllowedOrigin(req.headers.origin, req.headers.host, config.corsOrigins)) {
+        callback(null, false)
+        return
+      }
+      callback(null, connections.admit(requestIp(req)))
     },
   })
 
-  // Same list, same walk as Fastify's trustProxy in http.ts.
-  const proxyTrust = compileProxyTrust(config.trustedProxies)
+  /* Counted at the engine, where a transport connection exists whether or not it ever
+     joins the namespace, and released on its close. */
+  io.engine.on('connection', (raw: { request: IncomingMessage; once: EventEmitter['once'] }) => {
+    const ip = requestIp(raw.request)
+    connections.opened(ip)
+    raw.once('close', () => {
+      connections.closed(ip)
+    })
+  })
+
+  /* Every event a socket sends, charged before its payload is parsed: the per-event
+     budgets only start after Zod has already done the work of rejecting a flood. */
+  const messageLimiter = createRateLimiter({
+    capacity: config.socketMessageBurst,
+    refillPerSecond: config.socketMessagesPerSecond,
+  })
   const presences = new Map<string, Presence>()
   const moveLimiter = createRateLimiter({
     capacity: config.moveBurst,
@@ -263,6 +293,11 @@ export function registerSocketHandlers(
        changed state. A missing callback threw there and skipped the broadcast. */
     socket.use((packet, next) => {
       if (typeof packet[2] !== 'function') packet[2] = () => {}
+      // Dropped here, unparsed: no handler runs, and the caller hears why.
+      if (!messageLimiter.allow(socket.id)) {
+        ;(packet[2] as Ack)({ ok: false, error: 'rate_limited' })
+        return
+      }
       next()
     })
 
@@ -549,6 +584,7 @@ export function registerSocketHandlers(
            the control bucket. The per-IP buckets are never forgotten here, or reconnecting
            would refill them; the limiter drops them itself once they are full again. */
         controlLimiter.forget(socket.id)
+        messageLimiter.forget(socket.id)
         const presence = presences.get(socket.id)
         presences.delete(socket.id)
         if (presence === undefined) return
