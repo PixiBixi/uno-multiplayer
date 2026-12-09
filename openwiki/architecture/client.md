@@ -219,7 +219,7 @@ assumed.
 ## Three ways to call UNO
 
 The button, [the shout](voice-chat.md#shouting-uno-calls-it), and the `U` key
-(`hooks/useCallUnoKey.ts`). They differ in how they are reached and in nothing else:
+(`hooks/useShortcutKey.ts`). They differ in how they are reached and in nothing else:
 `Table.tsx` builds one `callUno` callback and hands the same one to all three. All three
 are armed from `canCallUno`, which comes from `legalMoves`, so a third entrance teaches
 the client no rule the server did not already send.
@@ -237,13 +237,17 @@ Two guards are the whole hook:
   implement the property and a test-only guard would pass against a browser that ignores it.
   Modifiers and `isComposing` are skipped too, leaving Ctrl+U to the browser and an IME to
   its word.
-- **Both inputs live in refs and the listener attaches once.** In the dependency list they
+- **Every input lives in a ref and the listener attaches once.** In the dependency list they
   would tear the listener down and rebuild it on every render of the table, which is every
   move anybody makes.
 
 The button wears the shortcut in a `kbd`, `aria-hidden` and hidden under `(hover: none)`
 since a touchscreen cannot reach it; the button's `aria-label` is what states that the
 lone letter is a shortcut at all.
+
+The same hook gives the draw slot a key: the initial of its label, `P` (Piocher) in French
+and `D` (Draw) in English, read from the catalogue as `drawKey`. It presses Take N under a
+stack and Draw otherwise, never End turn, which shares the slot but is not a draw.
 
 ## Card themes
 

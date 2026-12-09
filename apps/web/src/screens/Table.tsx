@@ -14,7 +14,7 @@ import { TurnOrder } from '../components/TurnOrder.js'
 import { VoicePanel } from '../components/VoicePanel.js'
 import type { FeedEntry, Toast } from '../hooks/game-reducer.js'
 import { useTableEffects } from '../hooks/useTableEffects.js'
-import { CALL_UNO_KEY, useCallUnoKey } from '../hooks/useCallUnoKey.js'
+import { CALL_UNO_KEY, useShortcutKey } from '../hooks/useShortcutKey.js'
 import { useCountdown } from '../hooks/useCountdown.js'
 import { useKonami } from '../hooks/useKonami.js'
 import { useShoutUno } from '../hooks/useShoutUno.js'
@@ -133,7 +133,20 @@ export function Table({
   const callUno = useCallback(() => {
     onPlay({ type: 'callUno' })
   }, [onPlay])
-  useCallUnoKey({ armed: canCallUno, onCall: callUno })
+  useShortcutKey({ key: CALL_UNO_KEY, armed: canCallUno, onPress: callUno })
+
+  /* The draw key presses whatever holds the draw slot: Take N under a stack, Draw
+     otherwise. Never End turn, which shares the slot but is not a draw. */
+  const drawFromKeyboard = useCallback(() => {
+    if (acceptDraw !== undefined) onPlay(acceptDraw)
+    else if (canDraw) onPlay({ type: 'draw' })
+  }, [acceptDraw, canDraw, onPlay])
+  useShortcutKey({
+    key: t.table.drawKey,
+    armed: acceptDraw !== undefined || canDraw,
+    onPress: drawFromKeyboard,
+  })
+  const drawKeyGlyph = t.table.drawKey.toUpperCase()
 
   const [shoutCloudAllowed, setShoutCloudAllowed] = useState(readShoutCloudAllowed)
   const shout = useShoutUno({
@@ -431,11 +444,18 @@ export function Table({
                 <button
                   type="button"
                   className="btn btn-primary"
+                  aria-label={t.table.withShortcut(
+                    t.table.take(view.pendingDraw?.amount ?? 0),
+                    drawKeyGlyph,
+                  )}
                   onClick={() => {
                     onPlay(acceptDraw)
                   }}
                 >
                   {t.table.take(view.pendingDraw?.amount ?? 0)}
+                  <kbd className="btn-key" aria-hidden="true">
+                    {drawKeyGlyph}
+                  </kbd>
                 </button>
               ) : canPass ? (
                 /* In the place the draw button occupies the rest of the time, because it is
@@ -457,11 +477,15 @@ export function Table({
                   type="button"
                   className="btn"
                   disabled={!canDraw}
+                  aria-label={t.table.withShortcut(t.table.drawCard, drawKeyGlyph)}
                   onClick={() => {
                     onPlay({ type: 'draw' })
                   }}
                 >
                   {t.table.drawCard}
+                  <kbd className="btn-key" aria-hidden="true">
+                    {drawKeyGlyph}
+                  </kbd>
                 </button>
               )}
 

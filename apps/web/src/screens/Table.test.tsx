@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { CardThemeProvider } from '../components/CardThemeProvider.js'
 import { CARD_THEMES, DEFAULT_CARD_THEME } from '../lib/card-themes.js'
 import { readCardTheme } from '../lib/preferences.js'
-import { CALL_UNO_KEY } from '../hooks/useCallUnoKey.js'
+import { CALL_UNO_KEY } from '../hooks/useShortcutKey.js'
 import { KONAMI } from '../hooks/useKonami.js'
 import { Table } from './Table.js'
 
@@ -109,6 +109,46 @@ describe('Table', () => {
   it('disables draw when it is not your turn', () => {
     setup(viewWith({ currentSeat: 1, you: { seat: 0, hand: [mine], legalMoves: [] } }))
     expect(screen.getByRole('button', { name: /draw card/i })).toHaveProperty('disabled', true)
+  })
+
+  it('draws from the keyboard when drawing is legal', async () => {
+    const { onPlay } = setup(viewWith())
+    await userEvent.keyboard('d')
+    expect(onPlay).toHaveBeenCalledWith({ type: 'draw' })
+  })
+
+  it('does not draw from the keyboard when it is not your turn', async () => {
+    const { onPlay } = setup(
+      viewWith({ currentSeat: 1, you: { seat: 0, hand: [mine], legalMoves: [] } }),
+    )
+    await userEvent.keyboard('d')
+    expect(onPlay).not.toHaveBeenCalled()
+  })
+
+  it('takes a pending stack from the draw key', async () => {
+    const { onPlay } = setup(
+      viewWith({
+        pendingDraw: { amount: 2, kind: 'draw2' },
+        you: { seat: 0, hand: [mine], legalMoves: [{ type: 'acceptDraw' }] },
+      }),
+    )
+    await userEvent.keyboard('d')
+    expect(onPlay).toHaveBeenCalledWith({ type: 'acceptDraw' })
+  })
+
+  /* End turn holds the draw slot after a playable draw, but it is not a draw. */
+  it('never ends the turn from the draw key', async () => {
+    const { onPlay } = setup(
+      viewWith({ you: { seat: 0, hand: [mine], legalMoves: [{ type: 'pass' }] } }),
+    )
+    await userEvent.keyboard('d')
+    expect(onPlay).not.toHaveBeenCalled()
+  })
+
+  it('names the shortcut on the draw control', () => {
+    setup(viewWith())
+    const draw = screen.getByRole('button', { name: /draw card/i })
+    expect(draw.getAttribute('aria-label')).toMatch(/shortcut D$/)
   })
 
   it('offers UNO only when calling it is legal', () => {
