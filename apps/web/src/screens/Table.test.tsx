@@ -19,6 +19,19 @@ const speech = vi.hoisted(() => ({
 }))
 vi.mock('../lib/voice/shout-listener.js', () => speech)
 
+/* Counts Hand renders; the real component still renders underneath. */
+const handRenders = vi.hoisted(() => ({ count: 0 }))
+vi.mock('../components/Hand.js', async (importActual) => {
+  const actual = await importActual<typeof import('../components/Hand.js')>()
+  return {
+    ...actual,
+    Hand: (props: Parameters<typeof actual.Hand>[0]) => {
+      handRenders.count += 1
+      return actual.Hand(props)
+    },
+  }
+})
+
 const top: Card = { id: 'top' as CardId, kind: 'number', color: 'R', value: 3 }
 const mine: Card = { id: 'mine' as CardId, kind: 'number', color: 'R', value: 5 }
 
@@ -716,5 +729,25 @@ describe('the shout recogniser', () => {
        to prove anything. */
     await screen.findByText(/shout "uno"/i)
     expect(speech.createShoutListener).not.toHaveBeenCalled()
+  })
+})
+
+describe('the turn countdown', () => {
+  /* The tick used to live in Table, so every second re-sorted the hand and rebuilt its moves. */
+  it('ticks the countdown without re-rendering the hand', () => {
+    vi.useFakeTimers()
+    try {
+      vi.setSystemTime(0)
+      setup(viewWith({ turnDeadline: 10_000 }))
+      expect(document.querySelector('.turn-clock-number')?.textContent).toBe('10')
+      const before = handRenders.count
+      act(() => {
+        vi.advanceTimersByTime(3000)
+      })
+      expect(document.querySelector('.turn-clock-number')?.textContent).toBe('7')
+      expect(handRenders.count).toBe(before)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
