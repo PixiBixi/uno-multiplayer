@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.15.0](https://github.com/PixiBixi/uno-multiplayer/compare/b3fbceba4bc04e72db0a894f48a56962bc4badf4..v1.15.0) - 2026-12-09
+#### Features
+- (**web**) draw from the keyboard with P (fr) or D (en) (#121) - ([b3fbceb](https://github.com/PixiBixi/uno-multiplayer/commit/b3fbceba4bc04e72db0a894f48a56962bc4badf4)) - Jérémy
+
+- - -
+
 ## [v1.14.32](https://github.com/PixiBixi/uno-multiplayer/compare/07c3013924924cd1a9183da8da620527957c43e5..v1.14.32) - 2026-12-08
 #### Miscellaneous Chores
 - (**deps**) update github-actions (#119) - ([07c3013](https://github.com/PixiBixi/uno-multiplayer/commit/07c3013924924cd1a9183da8da620527957c43e5)) - renovate[bot], renovate[bot]
