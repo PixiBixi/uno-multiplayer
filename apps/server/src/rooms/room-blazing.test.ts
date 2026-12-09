@@ -552,3 +552,43 @@ describe('Room.forceTurnMove', () => {
     expect(events[0]).toEqual({ type: 'turnTimedOut', seat })
   })
 })
+
+describe('the UNO window across the end of a round', () => {
+  /* The seat that goes out without ever calling UNO finishes the round still exposed.
+     The three-second clock used to re-arm on that finished round, and every expiry
+     re-timed the room, pushing the next deal back three seconds each time. */
+  it('deals the next round five seconds after the last one ended', () => {
+    const { clock, rooms, room } = blazingTable(10)
+    const retime = (batch: GameEvent[]): void => {
+      void batch
+      rooms.armTurn(room, retime)
+      rooms.armNextRound(room, retime)
+      rooms.armUnoGrace(room, retime)
+    }
+
+    // Never calls UNO, so whoever goes out does it from an open window.
+    for (let turn = 0; turn < 800 && room.viewFor(0)?.phase === 'playing'; turn += 1) {
+      const seat = room.currentSeat
+      if (seat === null) break
+      const moves = (room.viewFor(seat)?.you.legalMoves ?? []).filter(
+        (m) => m.type !== 'callUno' && m.type !== 'callOut',
+      )
+      const move = moves.find((m) => m.type === 'play') ?? moves[0]
+      if (move === undefined) break
+      const result = room.move(seat, move)
+      if (!result.okay) throw new Error(result.error)
+      retime(result.value)
+    }
+    expect(room.viewFor(0)?.phase).toBe('finished')
+    expect(room.exposedSeat(), 'the round ended with a window still open').not.toBeNull()
+
+    const endedAt = clock.now()
+    expect(room.viewFor(0)?.nextRoundDeadline).toBe(endedAt + 5_000)
+    for (let ms = 0; ms < 20_000 && room.viewFor(0)?.phase !== 'playing'; ms += 500) {
+      clock.advance(500)
+    }
+
+    expect(room.viewFor(0)?.phase).toBe('playing')
+    expect(clock.now() - endedAt).toBe(5_000)
+  })
+})
