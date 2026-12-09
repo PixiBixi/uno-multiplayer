@@ -136,7 +136,7 @@ h3 {
   opacity: 0.75;
 }
 
-/* A shortcut is unreachable from a touchscreen, and the label already says UNO. */
+/* A shortcut is unreachable from a touchscreen, and the label already says what it does. */
 @media (hover: none) {
   .btn-key {
     display: none;

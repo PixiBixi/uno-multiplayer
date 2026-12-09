@@ -239,6 +239,8 @@ export const en: Messages = {
     take: (n) => `Take ${String(n)}`,
     callUno: 'UNO!',
     callUnoWithKey: (key) => `Call UNO, shortcut ${key}`,
+    withShortcut: (label, key) => `${label}, shortcut ${key}`,
+    drawKey: 'd',
     /* "Caught", the word the published rules use, rather than "Liar": forgetting is not
        lying, and the button's job is to catch an omission, not to allege bad faith. */
     callOut: 'Caught!',

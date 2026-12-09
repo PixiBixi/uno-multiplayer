@@ -255,6 +255,8 @@ export const fr: Messages = {
     take: (n) => `Prendre ${String(n)}`,
     callUno: 'UNO !',
     callUnoWithKey: (key) => `Appeler UNO, raccourci ${key}`,
+    withShortcut: (label, key) => `${label}, raccourci ${key}`,
+    drawKey: 'p',
     /* « Contre-UNO » et non « Menteur » : oublier n'est pas mentir, et le terme courant
        dit ce que le bouton fait plutôt que d'accuser quelqu'un de mauvaise foi. */
     callOut: 'Contre-UNO !',
