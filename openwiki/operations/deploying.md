@@ -99,8 +99,12 @@ plays normally and has no microphone.
 
 **coturn falls back to an unauthenticated open relay when it cannot read its config
 file.** It logs a warning and starts anyway, and the official image runs as `nobody`
-(uid 65534), so a root-owned `600` config produces exactly that. After any config
-change, verify the config was actually loaded rather than trusting the process:
+(uid 65534), so a root-owned `600` config produces exactly that. In
+`compose.traefik.yaml` coturn only runs under `--profile turn`, and its entrypoint
+exits before `turnserver` starts unless the config is a file uid 65534 can read that
+sets `use-auth-secret` and a `static-auth-secret`; the bind mount does not create a
+missing file. That guards the start, not the content: after any config change, verify
+the config was actually loaded rather than trusting the process:
 
 ```bash
 # Must list the public IP only. Docker bridge addresses mean the config was ignored.
