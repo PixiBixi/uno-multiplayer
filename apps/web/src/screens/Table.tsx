@@ -10,12 +10,12 @@ import { PlayEffects } from '../components/PlayEffects.js'
 import { RulesInPlay } from '../components/RulesInPlay.js'
 import { Seat } from '../components/Seat.js'
 import { Toaster } from '../components/Toaster.js'
+import { TurnCountdown } from '../components/TurnCountdown.js'
 import { TurnOrder } from '../components/TurnOrder.js'
 import { VoicePanel } from '../components/VoicePanel.js'
 import type { FeedEntry, Toast } from '../hooks/game-reducer.js'
 import { useTableEffects } from '../hooks/useTableEffects.js'
 import { CALL_UNO_KEY, useShortcutKey } from '../hooks/useShortcutKey.js'
-import { useCountdown } from '../hooks/useCountdown.js'
 import { useKonami } from '../hooks/useKonami.js'
 import { useShoutUno } from '../hooks/useShoutUno.js'
 import { useTableSounds } from '../hooks/useTableSounds.js'
@@ -214,9 +214,6 @@ export function Table({
      the colour chosen for a wild. */
   const { muted, toggleMuted } = useTableSounds({ feed, isMyTurn: myTurn, mySeat: view.you.seat })
 
-  // Null on a table with no clock, which is what keeps Blazing opt-in.
-  const secondsLeft = useCountdown(view.turnDeadline)
-
   /* The turn, as the headline it is. `AREAS` is gone with the felt: the opponents sit in
      one rail down the left, in seat order, so there is nothing left to place by compass
      point. */
@@ -383,21 +380,7 @@ export function Table({
                   <span className="turn-headline-ink">{headline}</span>
                 </h2>
                 <TurnOrder seats={view.turnOrder} nameOf={nameOf} />
-                {secondsLeft !== null && (
-                  /* A live region so the number is announced as it falls, and urgent
-                     only at the end - a polite update every second would queue up
-                     behind itself in a screen reader. */
-                  <p
-                    className={secondsLeft <= 3 ? 'turn-clock turn-clock-urgent' : 'turn-clock'}
-                    role="status"
-                    aria-live={secondsLeft <= 3 ? 'assertive' : 'off'}
-                  >
-                    <span className="turn-clock-number">{secondsLeft}</span>
-                    <span className="turn-clock-label">
-                      {myTurn ? t.table.secondsToPlay : t.table.secondsLeft}
-                    </span>
-                  </p>
-                )}
+                <TurnCountdown deadline={view.turnDeadline} myTurn={myTurn} />
                 {canJumpIn && <p className="turn-note turn-note-jump">{t.table.jumpIn}</p>}
               </div>
             </div>
