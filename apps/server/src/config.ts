@@ -1,3 +1,4 @@
+import proxyaddr from '@fastify/proxy-addr'
 import { z } from 'zod'
 
 const envSchema = z.object({
@@ -16,12 +17,16 @@ const envSchema = z.object({
    * Defaults to false because that is how the project ships and how the README's
    * quickstart runs it: `docker compose up` then open http://localhost:5050.
    *
-   * Also says a proxy sits in front, so X-Forwarded-For from a private peer is believed.
-   *
    * Deliberately strict about spelling. A security flag that read `TRUE` as false
    * would be worse than one that refuses to boot.
    */
   BEHIND_TLS: z.enum(['true', 'false']).default('false'),
+  /**
+   * Comma-separated proxies whose X-Forwarded-For is believed: addresses, CIDRs, or
+   * `loopback`, `linklocal`, `uniquelocal`. Empty trusts nobody. Unset keeps the old
+   * coupling to BEHIND_TLS (`loopback,uniquelocal`) so existing deployments keep their IPs.
+   */
+  TRUSTED_PROXIES: z.string().optional(),
   GRACE_PERIOD_MS: z.coerce.number().int().min(0).default(60_000),
   MAX_ROOMS: z.coerce.number().int().min(1).default(500),
   /** Path to the built client. Empty means serve nothing (API only). */
@@ -76,6 +81,8 @@ export type Config = {
   port: number
   corsOrigins: string[]
   behindTls: boolean
+  /** Read by Fastify and by the socket handshake alike, see client-ip.ts. */
+  trustedProxies: string[]
   gracePeriodMs: number
   maxRooms: number
   staticRoot: string | null
@@ -114,6 +121,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       .map((origin) => origin.trim())
       .filter((origin) => origin.length > 0),
     behindTls: parsed.BEHIND_TLS === 'true',
+    trustedProxies: trustedProxies(parsed.TRUSTED_PROXIES, parsed.BEHIND_TLS === 'true'),
     gracePeriodMs: parsed.GRACE_PERIOD_MS,
     maxRooms: parsed.MAX_ROOMS,
     staticRoot: parsed.STATIC_ROOT.trim().length > 0 ? parsed.STATIC_ROOT.trim() : null,
@@ -137,4 +145,15 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     botDelayFactor: parsed.BOT_DELAY_FACTOR,
     logLevel: parsed.LOG_LEVEL,
   }
+}
+
+/** Fails the boot on an entry proxy-addr cannot parse, rather than trusting less than asked. */
+function trustedProxies(raw: string | undefined, behindTls: boolean): string[] {
+  if (raw === undefined) return behindTls ? ['loopback', 'uniquelocal'] : []
+  const list = raw
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter((entry) => entry.length > 0)
+  proxyaddr.compile(list)
+  return list
 }

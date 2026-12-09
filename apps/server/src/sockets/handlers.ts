@@ -20,7 +20,7 @@ import type { Config } from '../config.js'
 import { logger } from '../logger.js'
 import type { RoomManager } from '../rooms/room-manager.js'
 import type { Room } from '../rooms/room.js'
-import { clientIp } from '../security/client-ip.js'
+import { clientIp, compileProxyTrust } from '../security/client-ip.js'
 import { isAllowedOrigin } from '../security/origin.js'
 import { createRateLimiter, type RateLimiter } from '../security/rate-limit.js'
 import type { AckFailure, Presence, TypedServer, TypedSocket } from './types.js'
@@ -101,6 +101,8 @@ export function registerSocketHandlers(
     },
   })
 
+  // Same list, same walk as Fastify's trustProxy in http.ts.
+  const proxyTrust = compileProxyTrust(config.trustedProxies)
   const presences = new Map<string, Presence>()
   const moveLimiter = createRateLimiter({
     capacity: config.moveBurst,
@@ -256,7 +258,7 @@ export function registerSocketHandlers(
   }
 
   io.on('connection', (socket: TypedSocket) => {
-    const ip = clientIp(socket.handshake, config.behindTls)
+    const ip = clientIp(socket.handshake, proxyTrust)
     /* Every client event takes (payload, ack), and every handler acks after it has
        changed state. A missing callback threw there and skipped the broadcast. */
     socket.use((packet, next) => {

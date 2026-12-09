@@ -141,6 +141,39 @@ describe('the client IP behind a proxy', () => {
   })
 })
 
+describe('TRUSTED_PROXIES', () => {
+  const forwarded = (instance: App, remoteAddress: string) =>
+    instance.inject({
+      method: 'GET',
+      url: '/healthz',
+      remoteAddress,
+      headers: { 'x-forwarded-for': '203.0.113.7' },
+    })
+
+  it('trusts the listed proxy without BEHIND_TLS', async () => {
+    await forwarded(await appWith({ TRUSTED_PROXIES: '172.18.0.2' }), '172.18.0.2')
+    expect(seenIp).toBe('203.0.113.7')
+  })
+
+  it('trusts nobody when set empty, even behind TLS', async () => {
+    await forwarded(await appWith({ BEHIND_TLS: 'true', TRUSTED_PROXIES: '' }), '172.18.0.2')
+    expect(seenIp).toBe('172.18.0.2')
+  })
+
+  /* Private is not the same as trusted: another container on the network is not the proxy. */
+  it('does not believe a private peer that is not a listed proxy', async () => {
+    await forwarded(
+      await appWith({ BEHIND_TLS: 'true', TRUSTED_PROXIES: '172.18.0.2/32' }),
+      '10.0.0.5',
+    )
+    expect(seenIp).toBe('10.0.0.5')
+  })
+
+  it('refuses to boot on an entry it cannot parse', () => {
+    expect(() => loadConfig({ NODE_ENV: 'test', TRUSTED_PROXIES: 'traefik' })).toThrow()
+  })
+})
+
 describe('CORS', () => {
   it('reflects an allowlisted origin', async () => {
     const instance = await appWith({ CORS_ORIGIN: 'https://play.example' })

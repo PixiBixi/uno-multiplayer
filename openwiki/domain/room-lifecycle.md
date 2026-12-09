@@ -215,9 +215,10 @@ Two keys. Moves, chat, voice signals and the control bucket are keyed on the Soc
 connection and forgotten on disconnect. The abuse limits, `room:create`, `room:join`,
 `voice:join` and `voice:mute`, plus the cap on rooms held (`MAX_ROOMS_PER_IP`), are keyed
 on the **client IP** (`apps/server/src/security/client-ip.ts`), so a script that opens a
-fresh socket per request gets no fresh allowance. With `BEHIND_TLS=true` that IP is the
-leftmost `X-Forwarded-For` entry, read only when the peer is loopback or unique-local (the
-proxy); otherwise it is the socket address. A bucket that has refilled is dropped by the
+fresh socket per request gets no fresh allowance. That IP is resolved exactly as Fastify
+resolves `request.ip`: walking `X-Forwarded-For` from the right past every peer in
+`TRUSTED_PROXIES`, and stopping at the first one that is not. With no trusted proxy it is
+the socket address. A bucket that has refilled is dropped by the
 limiter itself, so per-IP keys do not grow the map either.
 
 Moves, chat, creation and voice signals each have a bucket. `room:configure`,
@@ -233,8 +234,11 @@ The handshake is checked too, because a WebSocket upgrade is exempt from CORS.
 client), an `Origin` matching `Host`, or one listed in `CORS_ORIGIN`. Frames are capped at
 64 KiB (`maxHttpBufferSize`), four times the largest legal SDP.
 
-`trustProxy` follows `BEHIND_TLS`, and trusts the header by the peer's **address**
-when it is set: `loopback,uniquelocal`. Behind a proxy every request arrives from the
+`trustProxy` is compiled from `TRUSTED_PROXIES` (`compileProxyTrust` in `client-ip.ts`),
+the same function the socket handshake uses, and trusts the header by the peer's
+**address**. Unset, it falls back to `loopback,uniquelocal` when `BEHIND_TLS=true` and to
+nobody otherwise, so existing deployments keep their client IPs; set, it is independent of
+TLS, and a private peer outside the list is not a proxy. Behind a proxy every request arrives from the
 proxy's own address, so without it the log records the same container IP for every
 visitor. Off by default, because a directly-exposed server would otherwise believe
 whatever a client claimed.
