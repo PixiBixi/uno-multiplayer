@@ -1,6 +1,20 @@
 # Changelog
 
 - - -
+## [v1.16.0](https://github.com/PixiBixi/uno-multiplayer/compare/2a945f60aac64a3b29ee7070945474d07639af44..v1.16.0) - 2026-12-09
+#### Features
+- (**server**) cap Socket.IO connections and charge events before parsing - ([85bdc4f](https://github.com/PixiBixi/uno-multiplayer/commit/85bdc4f19a5b92467f69132bcd0426409f7cf387)) - Jeremy Delgado
+#### Bug Fixes
+- (**deploy**) run coturn only on request, and never without its config - ([68e3a1c](https://github.com/PixiBixi/uno-multiplayer/commit/68e3a1ca2425514981bcc7647556bfa2adb71f89)) - Jeremy Delgado
+- (**server**) trust proxies by TRUSTED_PROXIES, one resolution for HTTP and sockets - ([47cd260](https://github.com/PixiBixi/uno-multiplayer/commit/47cd260a421e921f2bbac6ed3f720580aba98bb7)) - Jeremy Delgado
+- (**server**) stop the UNO grace clock once the round is over - ([2a945f6](https://github.com/PixiBixi/uno-multiplayer/commit/2a945f60aac64a3b29ee7070945474d07639af44)) - Jeremy Delgado
+#### Performance Improvements
+- (**web**) tick the turn countdown without re-rendering the table - ([692c45a](https://github.com/PixiBixi/uno-multiplayer/commit/692c45ae641ee4be9387e62e5f751b499e6aba8a)) - Jeremy Delgado
+#### Tests
+- (**e2e**) match the Take N control by its label prefix - ([3aaba24](https://github.com/PixiBixi/uno-multiplayer/commit/3aaba24f89f3e6b7d450dc751df629d37a4955b9)) - Jeremy Delgado
+
+- - -
+
 ## [v1.15.0](https://github.com/PixiBixi/uno-multiplayer/compare/b3fbceba4bc04e72db0a894f48a56962bc4badf4..v1.15.0) - 2026-12-09
 #### Features
 - (**web**) draw from the keyboard with P (fr) or D (en) (#121) - ([b3fbceb](https://github.com/PixiBixi/uno-multiplayer/commit/b3fbceba4bc04e72db0a894f48a56962bc4badf4)) - Jérémy
