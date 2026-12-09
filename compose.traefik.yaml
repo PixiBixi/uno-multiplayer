@@ -19,6 +19,9 @@ services:
       # Traefik terminates TLS, so players reach this over HTTPS even though the
       # container itself speaks plain HTTP. Without this the app drops HSTS.
       BEHIND_TLS: 'true'
+      # Peers allowed to set X-Forwarded-For. Narrow it to Traefik's address or subnet
+      # if other containers share its network: anything listed here can forge the header.
+      TRUSTED_PROXIES: '${TRUSTED_PROXIES:-loopback,uniquelocal}'
       # Same origin serves the client, so no allowlist is needed.
       CORS_ORIGIN: ''
       GRACE_PERIOD_MS: '60000'

@@ -89,6 +89,25 @@ describe('limits keyed by client IP', () => {
     expect(await create(clientFrom('203.0.113.3'))).toEqual({ ok: false, error: 'rate_limited' })
   })
 
+  /* The test client connects from loopback: private, but not in the list, so not a proxy. */
+  it('ignores X-Forwarded-For from a private peer that is not a trusted proxy', async () => {
+    await start({ BEHIND_TLS: 'true', TRUSTED_PROXIES: '10.0.0.0/8' })
+    expect((await create(clientFrom('203.0.113.1'))).ok).toBe(true)
+    expect((await create(clientFrom('203.0.113.2'))).ok).toBe(true)
+    expect(await create(clientFrom('203.0.113.3'))).toEqual({ ok: false, error: 'rate_limited' })
+  })
+
+  /* Same walk as Fastify: entries left of the proxy's own were written by the client. */
+  it('keys on the entry the proxy appended, not on one the client prepended', async () => {
+    await start({ TRUSTED_PROXIES: 'loopback' })
+    expect((await create(clientFrom('198.51.100.1, 203.0.113.7'))).ok).toBe(true)
+    expect((await create(clientFrom('198.51.100.2, 203.0.113.7'))).ok).toBe(true)
+    expect(await create(clientFrom('198.51.100.3, 203.0.113.7'))).toEqual({
+      ok: false,
+      error: 'rate_limited',
+    })
+  })
+
   it('caps the rooms one address holds, whatever the rate', async () => {
     await start({ BEHIND_TLS: 'true', CREATE_BURST: '10', MAX_ROOMS_PER_IP: '1' })
     expect((await create(clientFrom('203.0.113.7'))).ok).toBe(true)

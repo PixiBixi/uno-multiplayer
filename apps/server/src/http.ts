@@ -6,6 +6,7 @@ import fastifyStatic from '@fastify/static'
 import Fastify from 'fastify'
 import type { Config } from './config.js'
 import { logger } from './logger.js'
+import { compileProxyTrust } from './security/client-ip.js'
 
 /**
  * Builds the HTTP surface without starting to listen, so tests can drive it
@@ -23,33 +24,13 @@ export async function buildApp(config: Config) {
   logger.level = config.logLevel
 
   /*
-   * Trust the header only from a peer whose ADDRESS says it may be a proxy, and
-   * only when a proxy is declared. Behind Traefik every request arrives from the
-   * proxy's address on the docker network, so without this the log records the
-   * same 172.19.x.x for every visitor.
-   *
-   * This was `1` - trust one hop - until fastify 5.12.1 made a numeric hop count
-   * fail closed outright (GHSA-3m5p-2c4r-xxw2, X-Forwarded-* spoofing under
-   * trustProxy hop-count). A hop count cannot validate WHO is talking, so a client
-   * reaching the process directly could pad the header with enough entries to be
-   * believed. The upgrade turned our `1` into the same thing as `false`, silently,
-   * and `http.test.ts` is what caught it.
-   *
-   * Addresses instead of counts, which is the check a hop count could not make:
-   * `loopback` for a proxy on the same host and for `inject()` in the tests,
-   * `uniquelocal` for the private ranges a docker network hands out. A public
-   * client is never trusted, so it cannot spoof whatever it likes, and the address
-   * reported is still the rightmost entry that is not itself a trusted proxy -
-   * which is the peer Traefik actually saw.
-   *
-   * Tied to BEHIND_TLS because that flag already asserts exactly this shape - a
-   * proxy terminating TLS in front of this process. Without it the header is
-   * ignored, which is what a directly-exposed server needs: it would otherwise
-   * believe whatever a client claimed.
+   * X-Forwarded-For is believed only from a peer in TRUSTED_PROXIES, by address, never by
+   * hop count (fastify 5.12.1, GHSA-3m5p-2c4r-xxw2). The same compiled list resolves the
+   * socket handshake in client-ip.ts, so logs and rate limits name the same client.
    */
   const app = Fastify({
     loggerInstance: logger,
-    trustProxy: config.behindTls ? 'loopback,uniquelocal' : false,
+    trustProxy: config.trustedProxies.length > 0 ? compileProxyTrust(config.trustedProxies) : false,
   })
 
   await app.register(helmet, {
