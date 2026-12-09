@@ -48,25 +48,47 @@ services:
     deploy:
       replicas: 1
 
-  # Optional. Only players behind a symmetric NAT (mobile data, CGNAT, some
-  # corporate wifi) need a relay; everyone else pairs on STUN alone. Delete this
-  # service and leave TURN_URL empty if you would rather not run it.
+  # Optional, and off unless asked for: `docker compose -f compose.traefik.yaml
+  # --profile turn up -d`. Only players behind a symmetric NAT (mobile data, CGNAT,
+  # some corporate wifi) need a relay; everyone else pairs on STUN alone.
   #
   # Host networking is deliberate: a relay needs a wide UDP range, and publishing
   # it through docker-proxy costs a process per port and hides the real source IP
   # from coturn's own quota accounting.
   #
-  # The config must be READABLE BY UID 65534. The image runs as `nobody`, and
-  # coturn logs a warning and falls back to an UNAUTHENTICATED OPEN RELAY when it
-  # cannot read its config, so a root-owned 600 file quietly publishes a relay to
-  # the internet. After any change, check that `ss -lunp | grep turnserver` shows
-  # the public IP alone and that an unauthenticated ALLOCATE is refused with 401.
+  # coturn falls back to an UNAUTHENTICATED OPEN RELAY when it cannot read its
+  # config, and the image runs as `nobody` (uid 65534). The entrypoint refuses to
+  # start turnserver unless the config is a readable file that enables the shared
+  # secret, so a missing or root-owned 600 file stops here, before any port opens.
   coturn:
     image: coturn/coturn:4.19@sha256:ccdbc51e6f072130b0fc9eebda21f8d026d0a25581746c52557e887818011a3f
     container_name: coturn
+    profiles: [turn]
     network_mode: host
     volumes:
-      - ./coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
+      # create_host_path: false, or a missing file is created as an empty root directory.
+      - type: bind
+        source: ./coturn/turnserver.conf
+        target: /etc/coturn/turnserver.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        conf=/etc/coturn/turnserver.conf
+        if [ ! -f "$$conf" ] || [ ! -r "$$conf" ]; then
+          echo "coturn: $$conf is missing or unreadable by uid $$(id -u), refusing to start an open relay" >&2
+          exit 1
+        fi
+        if ! grep -Eq '^[[:space:]]*use-auth-secret' "$$conf" ||
+          ! grep -Eq '^[[:space:]]*static-auth-secret=.+' "$$conf"; then
+          echo "coturn: $$conf does not enable use-auth-secret with a static-auth-secret, refusing to start" >&2
+          exit 1
+        fi
+        exec docker-entrypoint.sh "$$@"
+      - coturn
     command: ['-c', '/etc/coturn/turnserver.conf']
     restart: unless-stopped
 

@@ -113,7 +113,7 @@ CI publishes an image on every green push to `main`.
 docker compose up --build      # then open http://localhost:5050
 ```
 
-Behind Traefik, `compose.traefik.yaml` is ready to use: replace the hostname, the cert resolver and the network name, then `docker compose -f compose.traefik.yaml up -d`. No WebSocket configuration is needed. It also carries an optional `coturn` service: copy `coturn/turnserver.conf.example`, fill in the three `REPLACE` values and set `TURN_SECRET` to the same secret.
+Behind Traefik, `compose.traefik.yaml` is ready to use: replace the hostname, the cert resolver and the network name, then `docker compose -f compose.traefik.yaml up -d`. No WebSocket configuration is needed. It also carries an optional `coturn` service, off by default: copy `coturn/turnserver.conf.example` to `coturn/turnserver.conf` (readable by uid 65534), fill in the three `REPLACE` values, set `TURN_SECRET` to the same secret and add `--profile turn` to both commands. coturn refuses to start when that file is missing, unreadable or has no `static-auth-secret`.
 
 **One replica, always.** Game state lives in memory, so two processes would each hold half the rooms. A restart drops games in progress.
 
