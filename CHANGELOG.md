@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.1](https://github.com/PixiBixi/uno-multiplayer/compare/43d31e95b18c995a2658bbf2c002b10c30ceb647..v1.16.1) - 2026-12-13
+#### Miscellaneous Chores
+- (**deps**) update dependency typescript-eslint to v8.75.0 (#124) - ([43d31e9](https://github.com/PixiBixi/uno-multiplayer/commit/43d31e95b18c995a2658bbf2c002b10c30ceb647)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.16.0](https://github.com/PixiBixi/uno-multiplayer/compare/2a945f60aac64a3b29ee7070945474d07639af44..v1.16.0) - 2026-12-09
 #### Features
 - (**server**) cap Socket.IO connections and charge events before parsing - ([85bdc4f](https://github.com/PixiBixi/uno-multiplayer/commit/85bdc4f19a5b92467f69132bcd0426409f7cf387)) - Jeremy Delgado
