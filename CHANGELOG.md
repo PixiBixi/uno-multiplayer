@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.3](https://github.com/PixiBixi/uno-multiplayer/compare/932c495a7f4e054a75c59f4594a4231807d77cc4..v1.16.3) - 2026-12-15
+#### Miscellaneous Chores
+- (**deps**) update node.js to 86e5f87 (#126) - ([932c495](https://github.com/PixiBixi/uno-multiplayer/commit/932c495a7f4e054a75c59f4594a4231807d77cc4)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.16.2](https://github.com/PixiBixi/uno-multiplayer/compare/d20762cfc385529d74167808df917c09413e0a24..v1.16.2) - 2026-12-14
 #### Miscellaneous Chores
 - (**deps**) lock file maintenance (#125) - ([d20762c](https://github.com/PixiBixi/uno-multiplayer/commit/d20762cfc385529d74167808df917c09413e0a24)) - renovate[bot], renovate[bot]
