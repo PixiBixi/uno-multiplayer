@@ -17,7 +17,7 @@
     "@fastify/compress": "^9.2.0",
     "@fastify/cors": "^11.3.0",
     "@fastify/helmet": "^13.1.1",
-    "@fastify/proxy-addr": "^5.1.3",
+    "@fastify/proxy-addr": "^6.0.0",
     "@fastify/static": "^11.0.0",
     "@uno/engine": "*",
     "@uno/protocol": "*",
