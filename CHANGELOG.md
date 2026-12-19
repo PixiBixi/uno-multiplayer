@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.4](https://github.com/PixiBixi/uno-multiplayer/compare/543e8d634a980244965af5b22ea2147a4b97ba39..v1.16.4) - 2026-12-19
+#### Miscellaneous Chores
+- (**deps**) update dependency prettier to v3.10.3 (#128) - ([543e8d6](https://github.com/PixiBixi/uno-multiplayer/commit/543e8d634a980244965af5b22ea2147a4b97ba39)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.16.3](https://github.com/PixiBixi/uno-multiplayer/compare/932c495a7f4e054a75c59f4594a4231807d77cc4..v1.16.3) - 2026-12-15
 #### Miscellaneous Chores
 - (**deps**) update node.js to 86e5f87 (#126) - ([932c495](https://github.com/PixiBixi/uno-multiplayer/commit/932c495a7f4e054a75c59f4594a4231807d77cc4)) - renovate[bot], renovate[bot]
