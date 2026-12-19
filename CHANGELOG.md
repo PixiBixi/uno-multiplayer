@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.5](https://github.com/PixiBixi/uno-multiplayer/compare/15608b0e77c9bfa17b401ad6021f61064e536b6e..v1.16.5) - 2026-12-19
+#### Miscellaneous Chores
+- (**deps**) update dependency typescript-eslint to v8.76.0 (#129) - ([15608b0](https://github.com/PixiBixi/uno-multiplayer/commit/15608b0e77c9bfa17b401ad6021f61064e536b6e)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.16.4](https://github.com/PixiBixi/uno-multiplayer/compare/543e8d634a980244965af5b22ea2147a4b97ba39..v1.16.4) - 2026-12-19
 #### Miscellaneous Chores
 - (**deps**) update dependency prettier to v3.10.3 (#128) - ([543e8d6](https://github.com/PixiBixi/uno-multiplayer/commit/543e8d634a980244965af5b22ea2147a4b97ba39)) - renovate[bot], renovate[bot]
