@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.6](https://github.com/PixiBixi/uno-multiplayer/compare/fe64332c3900b5888738da2c6ec3d9613135832e..v1.16.6) - 2026-12-23
+#### Miscellaneous Chores
+- (**deps**) update node.js to 5f34ae8 (#127) - ([fe64332](https://github.com/PixiBixi/uno-multiplayer/commit/fe64332c3900b5888738da2c6ec3d9613135832e)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.16.5](https://github.com/PixiBixi/uno-multiplayer/compare/15608b0e77c9bfa17b401ad6021f61064e536b6e..v1.16.5) - 2026-12-19
 #### Miscellaneous Chores
 - (**deps**) update dependency typescript-eslint to v8.76.0 (#129) - ([15608b0](https://github.com/PixiBixi/uno-multiplayer/commit/15608b0e77c9bfa17b401ad6021f61064e536b6e)) - renovate[bot], renovate[bot]
