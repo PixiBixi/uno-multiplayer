@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.7](https://github.com/PixiBixi/uno-multiplayer/compare/db08af2a3d22304d7a753ec853138fbd1f85faa0..v1.16.7) - 2026-12-24
+#### Miscellaneous Chores
+- (**deps**) update dev-dependencies (#134) - ([db08af2](https://github.com/PixiBixi/uno-multiplayer/commit/db08af2a3d22304d7a753ec853138fbd1f85faa0)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.16.6](https://github.com/PixiBixi/uno-multiplayer/compare/fe64332c3900b5888738da2c6ec3d9613135832e..v1.16.6) - 2026-12-23
 #### Miscellaneous Chores
 - (**deps**) update node.js to 5f34ae8 (#127) - ([fe64332](https://github.com/PixiBixi/uno-multiplayer/commit/fe64332c3900b5888738da2c6ec3d9613135832e)) - renovate[bot], renovate[bot]
