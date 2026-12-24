@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.9](https://github.com/PixiBixi/uno-multiplayer/compare/a993c4274a2aa770b34b5e55ef73d702eadb9d86..v1.16.9) - 2026-12-24
+#### Miscellaneous Chores
+- (**deps**) update dependency fast-check to v5 (#133) - ([a993c42](https://github.com/PixiBixi/uno-multiplayer/commit/a993c4274a2aa770b34b5e55ef73d702eadb9d86)) - renovate[bot], renovate[bot], Jeremy Delgado
+
+- - -
+
 ## [v1.16.8](https://github.com/PixiBixi/uno-multiplayer/compare/02f6599ed3c0671615ad2704f3edab8e59b391ed..v1.16.8) - 2026-12-24
 #### Miscellaneous Chores
 - (**deps**) update step-security/harden-runner action to v2.24.1 (#135) - ([02f6599](https://github.com/PixiBixi/uno-multiplayer/commit/02f6599ed3c0671615ad2704f3edab8e59b391ed)) - renovate[bot], renovate[bot]
