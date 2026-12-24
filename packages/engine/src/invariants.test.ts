@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { initGame } from './init.js'
 import { applyMove } from './reducer.js'
@@ -101,8 +101,8 @@ const PROPERTY_TIMEOUT_MS = 20_000
 describe('card conservation', () => {
   it(
     'holds across randomly played games',
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(...gameArbitraries, (seatCount, seed, picks) => {
           for (const state of playOut(seatCount, seed, picks).states) expectConservation(state)
         }),
@@ -116,8 +116,8 @@ describe('card conservation', () => {
 describe('state validity', () => {
   it(
     'never lets legalMoves produce a move that applyMove rejects',
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(...gameArbitraries, (seatCount, seed, picks) => {
           // playOut throws if a move coming out of legalMoves gets rejected.
           expect(() => playOut(seatCount, seed, picks)).not.toThrow()
@@ -130,8 +130,8 @@ describe('state validity', () => {
 
   it(
     'keeps currentSeat pointing at an active seat while playing',
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(...gameArbitraries, (seatCount, seed, picks) => {
           for (const state of playOut(seatCount, seed, picks).states) {
             if (state.phase !== 'playing') continue
@@ -146,8 +146,8 @@ describe('state validity', () => {
 
   it(
     'never leaves a negative or fractional debt',
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(...gameArbitraries, (seatCount, seed, picks) => {
           for (const state of playOut(seatCount, seed, picks).states) {
             if (state.pendingDraw === null) continue
@@ -163,8 +163,8 @@ describe('state validity', () => {
 
   it(
     'declares a winner with an empty hand whenever a game finishes',
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(...gameArbitraries, (seatCount, seed, picks) => {
           const { final } = playOut(seatCount, seed, picks)
           if (final.phase !== 'finished') return
@@ -258,8 +258,8 @@ function playOutWatchful(
 describe('the Liar call-out keeps every invariant', () => {
   it(
     'conserves the deck, including through a penalty nobody was on turn for',
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(...gameArbitraries, (seatCount, seed, picks) => {
           for (const state of playOutWatchful(seatCount, seed, picks).states) {
             expectConservation(state)
@@ -273,8 +273,8 @@ describe('the Liar call-out keeps every invariant', () => {
 
   it(
     'never offers a call-out that applyMove then rejects',
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(...gameArbitraries, (seatCount, seed, picks) => {
           // playOutWatchful throws if anything legalMoves offered is refused.
           expect(() => playOutWatchful(seatCount, seed, picks)).not.toThrow()
@@ -287,8 +287,8 @@ describe('the Liar call-out keeps every invariant', () => {
 
   it(
     'keeps currentSeat on an active seat, which a call-out must never move',
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(...gameArbitraries, (seatCount, seed, picks) => {
           for (const state of playOutWatchful(seatCount, seed, picks).states) {
             if (state.phase !== 'playing') continue
@@ -405,9 +405,9 @@ const SEVEN_ZERO_TABLES: TableRules[] = [
 describe('Seven-Zero keeps every invariant', () => {
   it(
     'conserves the deck across hands being permuted, which is the risk here',
-    () => {
+    async () => {
       for (const rules of SEVEN_ZERO_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutSevenZero(seatCount, seed, picks, rules).states) {
               expectConservation(state)
@@ -422,9 +422,9 @@ describe('Seven-Zero keeps every invariant', () => {
 
   it(
     'never offers a swap that applyMove then rejects',
-    () => {
+    async () => {
       for (const rules of SEVEN_ZERO_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             // playOutSevenZero throws if anything legalMoves offered is refused,
             // which is where a mismatch between the offer and the gate would show.
@@ -439,9 +439,9 @@ describe('Seven-Zero keeps every invariant', () => {
 
   it(
     'keeps currentSeat on an active seat, which moving hands must not disturb',
-    () => {
+    async () => {
       for (const rules of SEVEN_ZERO_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutSevenZero(seatCount, seed, picks, rules).states) {
               if (state.phase !== 'playing') continue
@@ -637,9 +637,9 @@ const JUMP_IN_TABLES: TableRules[] = [
 describe('jump-in keeps every invariant', () => {
   it(
     'conserves the deck across cards played by seats whose turn it was not',
-    () => {
+    async () => {
       for (const rules of JUMP_IN_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutJumpIn(seatCount, seed, picks, rules).states) {
               expectConservation(state)
@@ -654,9 +654,9 @@ describe('jump-in keeps every invariant', () => {
 
   it(
     'never offers a jump-in that applyMove then rejects',
-    () => {
+    async () => {
       for (const rules of JUMP_IN_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             /* playOutJumpIn throws if anything legalMoves offered is refused, which
                is where the off-turn exemption and the offer would show up out of
@@ -672,9 +672,9 @@ describe('jump-in keeps every invariant', () => {
 
   it(
     'keeps currentSeat on an active seat, which a jump-in moves on purpose',
-    () => {
+    async () => {
       for (const rules of JUMP_IN_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutJumpIn(seatCount, seed, picks, rules).states) {
               if (state.phase !== 'playing') continue
@@ -690,14 +690,14 @@ describe('jump-in keeps every invariant', () => {
 
   it(
     'never offers a jump-in while a draw is pending, in any state of any game',
-    () => {
+    async () => {
       /* The rule with no other guard than this one: a unit test can only show it for
          the states it builds, and whether a stacked draw ever coincides with somebody
          holding the twin of the card that stacked it is a question about the deal. Over
          hundreds of games it happens, and the property is what makes the answer
          trustworthy rather than lucky. */
       for (const rules of JUMP_IN_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutJumpIn(seatCount, seed, picks, rules).states) {
               if (state.phase !== 'playing' || state.pendingDraw === null) continue
@@ -914,9 +914,9 @@ const WITHOUT_DRAWN_CARD: TableRules[] = DRAWN_CARD_TABLES.map((rules) => ({
 describe('playing the drawn card keeps every invariant', () => {
   it(
     'conserves the deck across turns that take two moves instead of one',
-    () => {
+    async () => {
       for (const rules of DRAWN_CARD_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutDrawnCard(seatCount, seed, picks, rules).states) {
               expectConservation(state)
@@ -931,9 +931,9 @@ describe('playing the drawn card keeps every invariant', () => {
 
   it(
     'never offers a move in the sub-state that applyMove then rejects',
-    () => {
+    async () => {
       for (const rules of DRAWN_CARD_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             // playOutDrawnCard throws if anything legalMoves offered is refused, which is
             // where the offer and the single move gate would show up out of step.
@@ -948,9 +948,9 @@ describe('playing the drawn card keeps every invariant', () => {
 
   it(
     'keeps currentSeat on an active seat, which the sub-state deliberately does not move',
-    () => {
+    async () => {
       for (const rules of DRAWN_CARD_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutDrawnCard(seatCount, seed, picks, rules).states) {
               if (state.phase !== 'playing') continue
@@ -966,13 +966,13 @@ describe('playing the drawn card keeps every invariant', () => {
 
   it(
     'offers the drawn card and nothing else from the hand, in any state of any game',
-    () => {
+    async () => {
       /* The rule that keeps drawing from becoming a free extra turn, asserted over every
          intermediate state rather than the handful a unit test can build. Whether a seat
          ever draws into a hand that also holds three other playable cards is a question
          about the deal. */
       for (const rules of DRAWN_CARD_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutDrawnCard(seatCount, seed, picks, rules).states) {
               if (state.phase !== 'playing' || state.drawnCard === null) continue
@@ -995,14 +995,14 @@ describe('playing the drawn card keeps every invariant', () => {
 
   it(
     'offers no jump-in at all while a drawn card is being decided',
-    () => {
+    async () => {
       /* The same shape as the pending-draw property: whether an off-turn seat is ever
          holding the twin of the top card at the exact moment somebody is deciding what to
          do with a draw is a question about the deal, and only a property answers it. */
       const jumping = DRAWN_CARD_TABLES.filter((rules) => rules.jumpIn)
       expect(jumping.length).toBeGreaterThan(0)
       for (const rules of jumping) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutDrawnCard(seatCount, seed, picks, rules).states) {
               if (state.phase !== 'playing' || state.drawnCard === null) continue
@@ -1024,12 +1024,12 @@ describe('playing the drawn card keeps every invariant', () => {
 
   it(
     'never leaves a drawn card recorded for a seat that is not holding it',
-    () => {
+    async () => {
       /* The failure the field was designed against: a stale value surviving a turn change
          lets a seat play a card that is somewhere else entirely. Checked over every state
          of every game, because the clearing happens in five different places. */
       for (const rules of DRAWN_CARD_TABLES) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             for (const state of playOutDrawnCard(seatCount, seed, picks, rules).states) {
               if (state.drawnCard === null) continue
@@ -1047,9 +1047,9 @@ describe('playing the drawn card keeps every invariant', () => {
 
   it(
     'never records a drawn card at all with the option off',
-    () => {
+    async () => {
       for (const rules of WITHOUT_DRAWN_CARD) {
-        fc.assert(
+        await fc.assert(
           fc.property(...gameArbitraries, (seatCount, seed, picks) => {
             const game = playOutDrawnCard(seatCount, seed, picks, rules)
             expect(game.decisions).toBe(0)
