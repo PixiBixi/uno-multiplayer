@@ -1,4 +1,4 @@
-import fc from 'fast-check'
+import * as fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { buildDeck } from '../deck.js'
 import { initGame } from '../init.js'
@@ -90,8 +90,8 @@ const rulesArb = fc.record({
 describe('botMove', () => {
   it(
     'botMove only returns legal moves',
-    () => {
-      fc.assert(
+    async () => {
+      await fc.assert(
         fc.property(
           fc.integer({ min: 2, max: 4 }),
           fc.integer({ min: 0, max: 100_000 }),
