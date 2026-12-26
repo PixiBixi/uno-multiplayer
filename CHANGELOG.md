@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.10](https://github.com/PixiBixi/uno-multiplayer/compare/f34ccfdc5c25d6217a2db4870c76afbf1a8e320e..v1.16.10) - 2026-12-26
+#### Miscellaneous Chores
+- (**deps**) update dependency typescript-eslint to v8.77.0 (#136) - ([f34ccfd](https://github.com/PixiBixi/uno-multiplayer/commit/f34ccfdc5c25d6217a2db4870c76afbf1a8e320e)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.16.9](https://github.com/PixiBixi/uno-multiplayer/compare/a993c4274a2aa770b34b5e55ef73d702eadb9d86..v1.16.9) - 2026-12-24
 #### Miscellaneous Chores
 - (**deps**) update dependency fast-check to v5 (#133) - ([a993c42](https://github.com/PixiBixi/uno-multiplayer/commit/a993c4274a2aa770b34b5e55ef73d702eadb9d86)) - renovate[bot], renovate[bot], Jeremy Delgado
