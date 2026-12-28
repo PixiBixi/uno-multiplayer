@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.12](https://github.com/PixiBixi/uno-multiplayer/compare/d2e4e7d80cd04533c0588bdf6f87da947d3a3241..v1.16.12) - 2026-12-28
+#### Miscellaneous Chores
+- (**deps**) lock file maintenance (#138) - ([d2e4e7d](https://github.com/PixiBixi/uno-multiplayer/commit/d2e4e7d80cd04533c0588bdf6f87da947d3a3241)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.16.11](https://github.com/PixiBixi/uno-multiplayer/compare/d575d6d9cb6fc2c12e67a16bbd1494a11acb5807..v1.16.11) - 2026-12-28
 #### Miscellaneous Chores
 - (**deps**) update dependency @vitejs/plugin-react to v6.4.0 (#137) - ([d575d6d](https://github.com/PixiBixi/uno-multiplayer/commit/d575d6d9cb6fc2c12e67a16bbd1494a11acb5807)) - renovate[bot], renovate[bot]
