@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## [v1.16.11](https://github.com/PixiBixi/uno-multiplayer/compare/d575d6d9cb6fc2c12e67a16bbd1494a11acb5807..v1.16.11) - 2026-12-28
+#### Miscellaneous Chores
+- (**deps**) update dependency @vitejs/plugin-react to v6.4.0 (#137) - ([d575d6d](https://github.com/PixiBixi/uno-multiplayer/commit/d575d6d9cb6fc2c12e67a16bbd1494a11acb5807)) - renovate[bot], renovate[bot]
+
+- - -
+
 ## [v1.16.10](https://github.com/PixiBixi/uno-multiplayer/compare/f34ccfdc5c25d6217a2db4870c76afbf1a8e320e..v1.16.10) - 2026-12-26
 #### Miscellaneous Chores
 - (**deps**) update dependency typescript-eslint to v8.77.0 (#136) - ([f34ccfd](https://github.com/PixiBixi/uno-multiplayer/commit/f34ccfdc5c25d6217a2db4870c76afbf1a8e320e)) - renovate[bot], renovate[bot]
